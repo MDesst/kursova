@@ -1,0 +1,5 @@
+hash,build_s,records,buckets,avg_bucket_len,max_bucket_len,empty_buckets,overflow_buckets
+fnv1a,16.36,200000,33334,6.0,19,118,5318
+crc32,3.02,200000,33334,6.0,20,115,5223
+md5,3.5,200000,33334,6.0,17,112,5286
+sum (наївна),0.97,200000,33334,6.0,509,32009,1024
