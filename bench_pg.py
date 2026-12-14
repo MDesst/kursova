@@ -30,36 +30,41 @@ SCENARIOS = [
 
 def measure(conn, kind, name, table, column, keygen):
     idx = f"bench_{kind}_{name}"
-    cur = conn.cursor()
+    # вимір у транзакції з відкатом: інші індекси таблиці тимчасово прибираються,
+    # щоб планувальник використав саме наш; після виміру все повертається як було
+    with conn.transaction(force_rollback=True):
+        cur = conn.cursor()
+        cur.execute("SELECT indexrelid::regclass::text FROM pg_index WHERE indrelid = %s::regclass", (table,))
+        for (other,) in cur.fetchall():
+            cur.execute(f"DROP INDEX {other}")
 
-    # прибираємо наші індекси, якщо лишилися
-    cur.execute(f"DROP INDEX IF EXISTS kursova.{idx}")
+        # прибираємо наші індекси, якщо лишилися
+        cur.execute(f"DROP INDEX IF EXISTS kursova.{idx}")
 
-    # час побудови
-    t = time.perf_counter()
-    cur.execute(f"CREATE INDEX {idx} ON {table} USING {kind} ({column})")
-    build_s = time.perf_counter() - t
-    cur.execute(f"ANALYZE {table}")
-
-    # розмір індексу
-    cur.execute("SELECT pg_relation_size(%s)", (f"kursova.{idx}",))
-    size_mb = cur.fetchone()[0] / 1024 / 1024
-
-    # пошуки
-    query = f"SELECT * FROM {table} WHERE {column} = %s"
-    keys = [keygen(random.randint(1, N_ROWS)) for _ in range(WARMUP + LOOKUPS)]
-    for k in keys[:WARMUP]:
-        cur.execute(query, (k,))
-        cur.fetchall()
-    times = []
-    for k in keys[WARMUP:]:
+        # час побудови
         t = time.perf_counter()
-        cur.execute(query, (k,))
-        rows = cur.fetchall()
-        times.append((time.perf_counter() - t) * 1000)   # мс
-        assert len(rows) == 1   # перевірка коректності: знайдено рівно один рядок
+        cur.execute(f"CREATE INDEX {idx} ON {table} USING {kind} ({column})")
+        build_s = time.perf_counter() - t
+        cur.execute(f"ANALYZE {table}")
 
-    cur.execute(f"DROP INDEX kursova.{idx}")
+        # розмір індексу
+        cur.execute("SELECT pg_relation_size(%s)", (f"kursova.{idx}",))
+        size_mb = cur.fetchone()[0] / 1024 / 1024
+
+        # пошуки
+        query = f"SELECT * FROM {table} WHERE {column} = %s"
+        keys = [keygen(random.randint(1, N_ROWS)) for _ in range(WARMUP + LOOKUPS)]
+        for k in keys[:WARMUP]:
+            cur.execute(query, (k,))
+            cur.fetchall()
+        times = []
+        for k in keys[WARMUP:]:
+            t = time.perf_counter()
+            cur.execute(query, (k,))
+            rows = cur.fetchall()
+            times.append((time.perf_counter() - t) * 1000)   # мс
+            assert len(rows) == 1   # перевірка коректності: знайдено рівно один рядок
+
     return {
         "key": name, "index": kind,
         "build_s": round(build_s, 2),
