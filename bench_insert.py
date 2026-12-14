@@ -1,13 +1,9 @@
-"""
-Курсова: вплив індексу на швидкість вставки (хеш, B-tree, без індексу).
-Запуск:  python bench_insert.py
-"""
 
 import csv
-import getpass
 import time
 
-import psycopg
+from db import connect
+
 
 N = 500_000   # скільки рядків вставляємо в порожню таблицю
 
@@ -44,10 +40,8 @@ def run(conn, label, key_type, index_sql):
 
 
 def main():
-    password = getpass.getpass("Пароль користувача postgres: ")
     results = []
-    with psycopg.connect(host="localhost", port=5432, dbname="postgres",
-                         user="postgres", password=password, autocommit=True) as conn:
+    with connect() as conn:
         for label, key_type, index_sql in SCENARIOS:
             print(f"Вставка {N:,} рядків: {label} ...", flush=True)
             results.append(run(conn, label, key_type, index_sql))

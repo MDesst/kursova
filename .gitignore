@@ -1,2 +1,5 @@
 docs_hash.idx
 __pycache__/
+screens/_grab.py
+screens/req_*
+.vscode/

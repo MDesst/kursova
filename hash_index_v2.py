@@ -1,5 +1,4 @@
 import csv
-import getpass
 import hashlib
 import os
 import pickle
@@ -7,6 +6,7 @@ import random
 import time
 import zlib
 
+from db import connect
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -159,10 +159,7 @@ def compare_hash_functions(n=200_000):
 
 # ---------------- експеримент 2: індекс з таблиці PostgreSQL ----------------
 def build_from_postgres():
-    import psycopg
-    password = getpass.getpass("\nПароль користувача postgres: ")
-    with psycopg.connect(host="localhost", port=5432, dbname="postgres",
-                         user="postgres", password=password, autocommit=True) as conn:
+    with connect() as conn:
         cur = conn.cursor()
         print("Читаю ключі з kursova.docs ...", flush=True)
         t = time.perf_counter()

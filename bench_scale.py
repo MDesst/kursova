@@ -1,11 +1,11 @@
 
 import bisect
 import csv
-import getpass
 import random
 import statistics
 import time
 
+from db import connect
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -20,11 +20,9 @@ OWN_LOOKUPS = 50_000
 
 
 # ---------------- частина 1: PostgreSQL ----------------
-def pg_part(password):
-    import psycopg
+def pg_part():
     rows = []
-    with psycopg.connect(host="localhost", port=5432, dbname="postgres",
-                         user="postgres", password=password, autocommit=True) as conn:
+    with connect() as conn:
         cur = conn.cursor()
         for n in PG_SIZES:
             print(f"[PostgreSQL] готую таблицю на {n:,} рядків ...", flush=True)
@@ -157,8 +155,7 @@ def plot(pg_rows, own_rows):
 
 
 def main():
-    password = getpass.getpass("Пароль користувача postgres: ")
-    pg_rows = pg_part(password)
+    pg_rows = pg_part()
     own_rows = own_part()
     plot(pg_rows, own_rows)
 

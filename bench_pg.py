@@ -1,22 +1,14 @@
-"""
-Курсова: порівняння хеш-індексу і B-tree в PostgreSQL.
-Міряє: час пошуку за '=' (середнє й медіана), розмір індексу, час побудови.
-Таблиці kursova.users (int-ключ) і kursova.docs (текст 64 символи) вже створені в DBeaver.
-
-Запуск:  python bench_pg.py
-"""
 
 import csv
-import getpass
 import hashlib
 import random
 import statistics
 import time
 
+from db import connect
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-import psycopg
 
 N_ROWS = 1_000_000
 WARMUP = 500        # прогрів кешу (не враховується)
@@ -101,9 +93,7 @@ def plot(results):
 
 
 def main():
-    password = getpass.getpass("Пароль користувача postgres: ")
-    with psycopg.connect(host="localhost", port=5432, dbname="postgres",
-                         user="postgres", password=password, autocommit=True) as conn:
+    with connect() as conn:
         results = []
         for name, table, column, keygen in SCENARIOS:
             for kind in ("hash", "btree"):
