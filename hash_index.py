@@ -6,13 +6,13 @@ import time
 
 
 class HashIndex:
-    BUCKET_CAPACITY = 8      # скільки записів поміщається в "сторінку" кошика
-    MAX_LOAD = 0.75          # при перевищенні заповненості розщеплюємо кошик
+    BUCKET_CAPACITY = 8      # скільки записів поміщається в "сторінку" bucket
+    MAX_LOAD = 0.75          # при перевищенні заповненості розщеплюємо bucket
 
     def __init__(self, initial_buckets=4):
-        self.n0 = initial_buckets        # початкова кількість кошиків
+        self.n0 = initial_buckets        # початкова кількість bucket
         self.level = 0                   # рівень розширення
-        self.next_split = 0              # який кошик розщеплюватиметься наступним
+        self.next_split = 0              # який bucket розщеплюватиметься наступним
         self.buckets = [[] for _ in range(initial_buckets)]
         self.size = 0                    # кількість записів
 
@@ -53,11 +53,11 @@ class HashIndex:
         return removed
 
     def _split(self):
-        """Розщеплення кошика next_split: половина записів іде в новий кошик."""
+        """Розщеплення bucket next_split: половина записів іде в новий bucket."""
         old_idx = self.next_split
         old_items = self.buckets[old_idx]
         self.buckets[old_idx] = []
-        self.buckets.append([])          # новий кошик
+        self.buckets.append([])          # новий bucket
         self.next_split += 1
         if self.next_split == self.n0 * 2 ** self.level:
             self.level += 1

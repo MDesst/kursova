@@ -144,8 +144,8 @@ def compare_hash_functions(n=200_000):
         w.writerows(rows)
 
     fig, axes = plt.subplots(1, 3, figsize=(13, 4))
-    for ax, (field, title) in zip(axes, [("max_bucket_len", "Найдовший кошик"),
-                                         ("overflow_buckets", "Переповнені кошики"),
+    for ax, (field, title) in zip(axes, [("max_bucket_len", "Найдовший bucket"),
+                                         ("overflow_buckets", "Переповнені bucket"),
                                          ("build_s", "Час побудови, с")]):
         bars = ax.bar([r["hash"] for r in rows], [r[field] for r in rows])
         ax.bar_label(bars, fontsize=8)
